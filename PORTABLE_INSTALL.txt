@@ -1,0 +1,19 @@
+﻿Supply Chain Circuit Finder Portable Package
+
+Included:
+- Python source, templates, scripts, tests, requirements
+- Current input data: data/raw/single_contract.csv
+- Current output data: data/output/supply_chain_lines_all.csv
+- Current hot output: data/output/supply_chain_lines_hot.csv
+- Current price returns: data/output/price_returns_10d.csv
+
+Quick start on another Windows system:
+1. Open PowerShell in this folder.
+2. Run: .\scripts\bootstrap.ps1
+3. Run: .\scripts\dashboard.ps1
+4. Open: http://127.0.0.1:8502/
+
+Notes:
+- The dashboard automatically uses this package's data\output folder when supply_chain_lines_all.csv exists there.
+- To override the output folder, set SCF_OUTPUT_DIR before starting the dashboard.
+- The virtual environment (.venv), cache files, node_modules, and build caches are intentionally excluded.

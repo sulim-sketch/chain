@@ -1,0 +1,77 @@
+# Docker Compose stack for the CORE16 Next.js + FastAPI + PostgreSQL monorepo.
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: core16_supply_chain_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-core16}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-core16}
+      POSTGRES_DB: ${POSTGRES_DB:-core16_supply_chain}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - core16_internal
+
+  backend:
+    build:
+      context: ./backend
+    container_name: core16_supply_chain_backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://core16:core16@db:5432/core16_supply_chain}
+      BACKEND_CORS_ORIGINS: ${BACKEND_CORS_ORIGINS:-["http://localhost:3000","http://frontend:3000"]}
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    volumes:
+      - ./backend/app:/app/app
+    depends_on:
+      - db
+    networks:
+      - core16_internal
+      - core16_public
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: core16_supply_chain_frontend
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+    depends_on:
+      - backend
+    networks:
+      - core16_public
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: core16_supply_chain_nginx
+    profiles:
+      - proxy
+    ports:
+      - "8080:80"
+    volumes:
+      - ./infra/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - frontend
+      - backend
+    networks:
+      - core16_public
+
+volumes:
+  postgres_data:
+  frontend_node_modules:
+
+networks:
+  core16_internal:
+    driver: bridge
+    internal: true
+  core16_public:
+    driver: bridge

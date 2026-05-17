@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>공급망회로찾기 Dashboard</title>
+  <style>
+    body {
+      margin: 16px;
+      background: #08111f;
+      color: #dbe7ff;
+      font-family: "Segoe UI", "Malgun Gothic", Arial, sans-serif;
+    }
+    .container { max-width: 1560px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    h1, h2, h3 { margin: 0; }
+    h1 { font-size: 24px; letter-spacing: .2px; }
+    h2 { font-size: 16px; margin-bottom: 8px; color: #eaf2ff; }
+    .subtitle { color: #91a7d5; font-size: 12px; margin-top: 4px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 1200px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 780px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .card, .section {
+      background: #101a2d;
+      border: 1px solid #233757;
+      border-radius: 10px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, .18);
+    }
+    .card { padding: 12px; min-height: 66px; }
+    .section { padding: 12px; margin-bottom: 12px; }
+    .label {
+      color: #91a7d5;
+      font-size: 11px;
+      letter-spacing: .35px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .value { font-weight: 800; font-size: 20px; color: #f2f7ff; }
+    .small { color: #a4b6db; font-size: 12px; }
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: end;
+      margin-bottom: 10px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .category-panel {
+      background: #0c1728;
+      border: 1px solid #223757;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .category-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .category-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .category-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid #314566;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #111827;
+      text-decoration: none;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .category-chip.active {
+      background: #2563eb;
+      border-color: #60a5fa;
+      color: #fff;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, .24);
+    }
+    .category-count {
+      color: #64748b;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .category-chip.active .category-count { color: #dbeafe; }
+    .theme-panel {
+      background: linear-gradient(180deg, #f8fafc, #eef2f7);
+      border: 1px solid #dbe3ef;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      color: #111827;
+      text-align: center;
+    }
+    .theme-panel .label {
+      color: #111827;
+      font-size: 15px;
+      font-weight: 900;
+      text-transform: none;
+      letter-spacing: 0;
+      margin-bottom: 10px;
+    }
+    .theme-chips {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .theme-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid #e5e7eb;
+      border-radius: 7px;
+      background: #fff;
+      color: #111827;
+      text-decoration: none;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+    }
+    .theme-chip.active {
+      background: #111827;
+      border-color: #111827;
+      color: #fff;
+      box-shadow: 0 0 0 2px rgba(17, 24, 39, .15);
+    }
+    .theme-count {
+      color: #64748b;
+      font-size: 10px;
+      font-weight: 900;
+    }
+    .theme-chip.active .theme-count { color: #cbd5e1; }
+    input, select {
+      background: #142238;
+      color: #e5efff;
+      border: 1px solid #30486e;
+      border-radius: 7px;
+      padding: 7px 9px;
+      font-size: 12px;
+      min-width: 120px;
+    }
+    input.wide { min-width: 340px; }
+    .btn {
+      background: #2563eb;
+      border: 1px solid #3b82f6;
+      color: white;
+      border-radius: 7px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn.secondary { background: #20314e; border-color: #405a82; }
+    .btn.good { background: #15803d; border-color: #22c55e; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 12px;
+    }
+    @media (max-width: 1120px) { .grid-2 { grid-template-columns: 1fr; } }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 7px 8px; border-bottom: 1px solid #213350; text-align: left; vertical-align: top; }
+    th {
+      color: #93c5fd;
+      background: #0c1728;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    .table-wrap { max-height: 680px; overflow: auto; border: 1px solid #1d2c46; border-radius: 8px; }
+    .line { color: #f8fbff; font-weight: 700; }
+    .line-part {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border-radius: 999px;
+      padding: 2px 7px;
+      margin: 1px 2px;
+      background: #17243a;
+      color: #eaf2ff;
+      border: 1px solid #263b5e;
+    }
+    .line-part.price-hot {
+      background: rgba(34, 197, 94, .16);
+      color: #bbf7d0;
+      border-color: #22c55e;
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, .14), 0 0 16px rgba(34, 197, 94, .12);
+    }
+    .line-part.leader {
+      background: rgba(251, 191, 36, .18);
+      color: #fde68a;
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, .18), 0 0 18px rgba(245, 158, 11, .2);
+    }
+    .line-part.strong-hot {
+      background: rgba(248, 113, 113, .18);
+      color: #fecaca;
+      border-color: #f87171;
+      box-shadow: 0 0 0 1px rgba(248, 113, 113, .18), 0 0 18px rgba(248, 113, 113, .18);
+    }
+    .line-part.laggard {
+      background: rgba(14, 165, 233, .16);
+      color: #bae6fd;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, .16), 0 0 18px rgba(56, 189, 248, .16);
+    }
+    .line-arrow { color: #64748b; font-weight: 700; }
+    .return-tag {
+      font-size: 10px;
+      font-weight: 800;
+      color: #fef3c7;
+    }
+    .pill {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 2px 8px;
+      background: #1d365f;
+      color: #bfdbfe;
+      font-size: 11px;
+      margin: 1px 2px 1px 0;
+    }
+    .category-pill {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 2px 7px;
+      background: #312e81;
+      color: #ddd6fe;
+      font-size: 10px;
+      font-weight: 800;
+      margin: 4px 3px 0 0;
+    }
+    .theme-pill {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 2px 7px;
+      background: #7c2d12;
+      color: #fed7aa;
+      font-size: 10px;
+      font-weight: 800;
+      margin: 4px 3px 0 0;
+    }
+    .score { color: #fbbf24; font-weight: 800; }
+    .bar-row { margin: 8px 0 12px; }
+    .bar-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; margin-bottom: 4px; }
+    .bar-track { height: 8px; background: #0b1220; border-radius: 999px; overflow: hidden; border: 1px solid #213350; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #22c55e); }
+    .path { color: #93c5fd; overflow-wrap: anywhere; }
+    .hint { color: #93a6ca; font-size: 12px; line-height: 1.45; }
+    .top-line {
+      color: #fde68a;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+    .footer { color: #7f93bd; font-size: 11px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <h1>공급망회로찾기 Dashboard</h1>
+        <div class="subtitle">3~4개 기업 공급망 회로선 탐색 · 계약 기반 핫스코어 · 미반영 후보 발굴 준비 화면</div>
+      </div>
+      <div>
+        <a class="btn secondary" href="{{ url_for('download', kind='all', output_dir=output_dir) }}">전체 CSV</a>
+        <a class="btn secondary" href="{{ url_for('download', kind='hot', output_dir=output_dir) }}">핫 CSV</a>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="card">
+        <div class="label">전체 회로선</div>
+        <div class="value">{{ "{:,}".format(summary.total_lines) }}</div>
+        <div class="small">source: {{ summary.source }}</div>
+      </div>
+      <div class="card">
+        <div class="label">필터 결과</div>
+        <div class="value">{{ "{:,}".format(summary.filtered_lines) }}</div>
+        <div class="small">현재 화면 기준</div>
+      </div>
+      <div class="card">
+        <div class="label">최고 기회 점수</div>
+        <div class="value">{{ summary.top_score }}</div>
+        <div class="small">선도 {{ selected_min_return_pct|int }}%↑ + 후행 {{ selected_max_laggard_pct|int }}%↓</div>
+      </div>
+      <div class="card">
+        <div class="label">최근 공시일</div>
+        <div class="value">{{ summary.latest_date }}</div>
+        <div class="small">회로선 구성 엣지 기준</div>
+      </div>
+      <div class="card">
+        <div class="label">평균 10거래일 상승률</div>
+        <div class="value">{{ summary.avg_10d_return }}%</div>
+        <div class="small">필터된 회로선 기준</div>
+      </div>
+      <div class="card">
+        <div class="label">Top Line</div>
+        <div class="top-line">{{ summary.top_line }}</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>검색 및 재생성</h2>
+      <div class="category-panel">
+        <div class="category-head">
+          <div>
+            <div class="label">맞춤분류 업종</div>
+            <div class="hint">회로선에 포함된 기업명/키워드 기준 자동 분류</div>
+          </div>
+          <a class="btn secondary" href="{{ url_for('index', q=query, node_count=node_count, limit=limit, input=input_csv, output_dir=output_dir, price_csv=price_csv, category='all', theme=selected_theme, min_return_pct=selected_min_return_pct, max_laggard_pct=selected_max_laggard_pct) }}">전체</a>
+        </div>
+        <div class="category-chips">
+          {% for category in categories %}
+          <a
+            class="category-chip {% if selected_category == category.id %}active{% endif %}"
+            href="{{ url_for('index', q=query, node_count=node_count, limit=limit, input=input_csv, output_dir=output_dir, price_csv=price_csv, category=category.id, theme=selected_theme, min_return_pct=selected_min_return_pct, max_laggard_pct=selected_max_laggard_pct) }}"
+          >
+            {{ category.label }}
+            <span class="category-count">{{ "{:,}".format(category.count) }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="theme-panel">
+        <div class="label">테마를 선택해 주세요</div>
+        <div class="theme-chips">
+          <a
+            class="theme-chip {% if selected_theme == 'all' %}active{% endif %}"
+            href="{{ url_for('index', q=query, node_count=node_count, limit=limit, input=input_csv, output_dir=output_dir, price_csv=price_csv, category=selected_category, theme='all', min_return_pct=selected_min_return_pct, max_laggard_pct=selected_max_laggard_pct) }}"
+          >
+            전체
+          </a>
+          {% for theme in themes %}
+          <a
+            class="theme-chip {% if selected_theme == theme.id %}active{% endif %}"
+            href="{{ url_for('index', q=query, node_count=node_count, limit=limit, input=input_csv, output_dir=output_dir, price_csv=price_csv, category=selected_category, theme=theme.id, min_return_pct=selected_min_return_pct, max_laggard_pct=selected_max_laggard_pct) }}"
+          >
+            {{ theme.label }}
+            <span class="theme-count">{{ "{:,}".format(theme.count) }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      <form class="toolbar" method="get" action="/">
+        <div class="field">
+          <label class="label">기업명 검색</label>
+          <input class="wide" name="q" value="{{ query }}" placeholder="예: STX엔진, SK오션플랜트, 대우건설">
+        </div>
+        <div class="field">
+          <label class="label">기업 수</label>
+          <select name="node_count">
+            <option value="all" {% if node_count == 'all' %}selected{% endif %}>전체</option>
+            <option value="3" {% if node_count == '3' %}selected{% endif %}>3개</option>
+            <option value="4" {% if node_count == '4' %}selected{% endif %}>4개</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="label">선도 기업 기준</label>
+          <select name="min_return_pct">
+            {% for option in return_threshold_options %}
+              <option value="{{ option }}" {% if selected_min_return_pct|int == option %}selected{% endif %}>10일 {{ option }}% 이상</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label class="label">후행 기업 기준</label>
+          <select name="max_laggard_pct">
+            {% for option in laggard_threshold_options %}
+              <option value="{{ option }}" {% if selected_max_laggard_pct|int == option %}selected{% endif %}>10일 {{ option }}% 이하</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label class="label">표시 개수</label>
+          <input name="limit" value="{{ limit }}" type="number" min="10" max="500">
+        </div>
+        <input type="hidden" name="input" value="{{ input_csv }}">
+        <input type="hidden" name="output_dir" value="{{ output_dir }}">
+        <input type="hidden" name="price_csv" value="{{ price_csv }}">
+        <input type="hidden" name="category" value="{{ selected_category }}">
+        <input type="hidden" name="theme" value="{{ selected_theme }}">
+        <input type="hidden" name="max_laggard_pct" value="{{ selected_max_laggard_pct }}">
+        <button class="btn" type="submit">필터 적용</button>
+      </form>
+
+      <form class="toolbar" method="post" action="/refresh">
+        <div class="field">
+          <label class="label">입력 CSV</label>
+          <input class="wide" name="input" value="{{ input_csv }}">
+        </div>
+        <div class="field">
+          <label class="label">출력 폴더</label>
+          <input class="wide" name="output_dir" value="{{ output_dir }}">
+        </div>
+        <div class="field">
+          <label class="label">핫한 기업 목록</label>
+          <input class="wide" name="hot_companies" placeholder="예: 삼성전자,SK하이닉스,테슬라">
+        </div>
+        <div class="field">
+          <label class="label">주가/수익률 CSV 선택 입력</label>
+          <input class="wide" name="price_csv" value="{{ price_csv }}" placeholder="비우면 KRX/yfinance에서 수집">
+        </div>
+        <div class="field">
+          <label class="label">10거래일 주가 연결</label>
+          <select name="fetch_prices">
+            <option value="1" selected>자동 수집</option>
+            <option value="0">수집 안 함</option>
+          </select>
+        </div>
+        <input type="hidden" name="q" value="{{ query }}">
+        <input type="hidden" name="node_count" value="{{ node_count }}">
+        <input type="hidden" name="category" value="{{ selected_category }}">
+        <input type="hidden" name="theme" value="{{ selected_theme }}">
+        <input type="hidden" name="min_return_pct" value="{{ selected_min_return_pct }}">
+        <input type="hidden" name="max_laggard_pct" value="{{ selected_max_laggard_pct }}">
+        <button class="btn good" type="submit">회로선 재생성</button>
+      </form>
+      <div class="hint">
+        핫 회로선은 선도 상승 기업과 후행 기업이 같은 회로선에 함께 있을 때 표시합니다. 하늘색 배지는 투자 후보로 볼 후행 기업입니다.
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="section">
+        <h2>핫 회로선 리스트</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>회로 고유번호</th>
+                <th>회로선</th>
+                <th>기업 수</th>
+                <th>계약</th>
+                <th>금액</th>
+                <th>매출액 대비 비중</th>
+                <th>최근일</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in rows %}
+              <tr>
+                <td>{{ row.circuit_id }}</td>
+                <td class="line">
+                  {% for part in row.line_parts %}
+                    <span class="line-part {% if part.is_price_hot %}price-hot{% endif %} {% if part.is_strong_hot %}strong-hot{% endif %} {% if part.is_laggard %}laggard{% endif %} {% if part.is_leader %}leader{% endif %}">
+                      {{ part.name }}
+                      {% if part.return_label %}<span class="return-tag">{{ part.return_label }}</span>{% endif %}
+                    </span>
+                    {% if not loop.last %}<span class="line-arrow">→</span>{% endif %}
+                  {% endfor %}
+                  <div>
+                    {% for category_label in row.category_labels %}
+                      <span class="category-pill">{{ category_label }}</span>
+                    {% endfor %}
+                    {% for theme_label in row.theme_labels %}
+                      <span class="theme-pill">{{ theme_label }}</span>
+                    {% endfor %}
+                  </div>
+                </td>
+                <td>{{ row.node_count }}</td>
+                <td>{{ row.total_contract_count }}</td>
+                <td>{{ row.total_contract_amount_fmt }}</td>
+                <td>{{ row.max_revenue_ratio_fmt }}</td>
+                <td>{{ row.latest_disclosure_date }}</td>
+              </tr>
+              {% endfor %}
+              {% if rows|length == 0 %}
+              <tr><td colspan="7" class="hint">선도 상승 기업과 후행 기업이 함께 있는 회로선이 없습니다.</td></tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>빈도 높은 기업</h2>
+        {% for item in company_frequency %}
+        <div class="bar-row">
+          <div class="bar-head">
+            <span>{{ item.company }}</span>
+            <strong>{{ item.count }}</strong>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width: {{ item.bar_pct }}%"></div></div>
+        </div>
+        {% endfor %}
+        {% if company_frequency|length == 0 %}
+        <div class="hint">빈도 데이터를 만들 회로선이 없습니다.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="footer">
+      전체 파일: {{ all_path }} · 핫 파일: {{ hot_path }}
+    </div>
+  </div>
+</body>
+</html>

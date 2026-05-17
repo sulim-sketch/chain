@@ -1,0 +1,2 @@
+[console_scripts]
+supply-chain-circuit-finder = supply_chain_circuit_finder.main:cli

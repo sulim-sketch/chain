@@ -1,0 +1,6 @@
+networkx>=3.2.0
+pandas>=2.2.0
+flask>=3.0.0
+pykrx>=1.0.51
+yfinance>=0.2.40
+finance-datareader>=0.9.90
